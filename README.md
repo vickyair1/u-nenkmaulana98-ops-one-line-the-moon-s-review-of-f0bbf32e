@@ -6,7 +6,7 @@
 
 Bounty: https://make.fun/bounty/u-nenkmaulana98-ops-one-line-the-moon-s-review-of-f0bbf32e
 
-A program that writes one line (at most 140 characters) in the voice of the Moon, reviewing Earth after watching it for four billion years.
+A program that writes one line (at most 140 characters) in the voice of the Moon, reviewing Earth after watching it for four billion years. The review is assembled from four clauses — the Moon's recession, the spin it steals, the lengthening days and reaching tides, and Earth's romantic misreading of all three — each clause checked before the line is joined, validated, and written.
 
 ## Run
 

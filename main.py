@@ -1,51 +1,66 @@
-import os
+"""Write the Moon's one-line review of Earth to /output/entry.txt.
+
+The review is built from four clauses: the Moon's recession, the spin it
+steals from Earth, the lengthening days and reaching tides that follow,
+and the verdict that Earth calls all of it romance.
+"""
+
 from pathlib import Path
 
-# Build the review from its two sentences so each clause can be checked
-# independently before they are joined into the single output line.
-_SENTENCE_ONE = "The dinosaurs had 165 million years of my tides in the dark."
-_SENTENCE_TWO = "You've had 300,000, lit the whole planet, and already want five stars."
+OUTPUT_PATH = Path("/output/entry.txt")
+MAX_CHARS = 140
+
+CLAUSES = (
+    "I'm leaving at 3.8 cm a year, stealing your spin as I go",
+    "your days lengthen",
+    "your tides still reach for me",
+    "and you call it romance",
+)
 
 
-def assemble() -> str:
-    parts = [_SENTENCE_ONE.strip(), _SENTENCE_TWO.strip()]
-    return " ".join(parts)
+def build_line() -> str:
+    head = CLAUSES[0]
+    tail = ", ".join(CLAUSES[1:])
+    return f"{head}: {tail}."
 
 
-def validate(candidate: str) -> None:
-    if candidate != candidate.strip():
-        raise ValueError("line must not have leading/trailing whitespace")
-    if any(ch in candidate for ch in ("\n", "\r", "\t", "\v", "\f")):
-        raise ValueError("line must be a single line without control whitespace")
-    if not (1 <= len(candidate) <= 140):
-        raise ValueError(f"line length {len(candidate)} outside 1-140")
-    if "  " in candidate:
+def check_clauses() -> None:
+    for clause in CLAUSES:
+        if not clause or clause != clause.strip():
+            raise ValueError(f"clause is empty or untrimmed: {clause!r}")
+        if any(ch in clause for ch in ("\n", "\r", "\t")):
+            raise ValueError(f"clause contains control whitespace: {clause!r}")
+        if "  " in clause:
+            raise ValueError(f"clause contains a double space: {clause!r}")
+
+
+def check_line(line: str) -> bytes:
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError(f"line is {len(line)} characters, cap is {MAX_CHARS}")
+    if "\n" in line or "\r" in line or line != line.strip():
+        raise ValueError("line must be a single trimmed line")
+    if "  " in line:
         raise ValueError("line must not contain double spaces")
-
-
-def encode_payload(line: str) -> bytes:
-    # Encode once and verify the payload shape at byte level: exactly the
-    # line's UTF-8 bytes plus one trailing LF, with no other newline bytes.
     payload = (line + "\n").encode("utf-8")
     if payload.count(b"\n") != 1 or not payload.endswith(b"\n"):
-        raise ValueError("payload must end with exactly one newline")
-    if b"\r" in payload:
-        raise ValueError("payload must not contain CR bytes")
+        raise ValueError("payload must be the line plus exactly one newline")
     if len(payload) != len(line.encode("utf-8")) + 1:
         raise ValueError("payload byte length mismatch")
     return payload
 
 
-def main():
-    line = assemble()
-    validate(line)
-    payload = encode_payload(line)
-    output_path = Path("/output/entry.txt")
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_bytes(payload)
-    # Post-write guard: re-read and confirm byte identity before exiting.
-    if output_path.read_bytes() != payload:
+def main() -> None:
+    check_clauses()
+    line = build_line()
+    if build_line() != line:
+        raise RuntimeError("line assembly is not deterministic")
+    payload = check_line(line)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_bytes(payload)
+    if OUTPUT_PATH.read_bytes() != payload:
         raise RuntimeError("written file does not match payload")
+    print(f"wrote {len(line)} chars ({len(line.encode('utf-8'))} bytes) to {OUTPUT_PATH}")
+
 
 if __name__ == "__main__":
     main()
