@@ -20,18 +20,20 @@ def build_line() -> str:
 
 
 def check_beats() -> None:
-    for beat in (VERDICT, OBSERVATION, CLOSING):
-        if not beat or beat != beat.strip():
-            raise ValueError(f"beat is empty or untrimmed: {beat!r}")
+    """Each beat must be clean on its own before assembly."""
+    for name, beat in (("verdict", VERDICT), ("observation", OBSERVATION), ("closing", CLOSING)):
+        if not beat.strip() or beat != beat.strip():
+            raise ValueError(f"{name} beat is empty or untrimmed: {beat!r}")
         if any(ch in beat for ch in ("\n", "\r", "\t")):
-            raise ValueError(f"beat contains control whitespace: {beat!r}")
+            raise ValueError(f"{name} beat contains control whitespace: {beat!r}")
         if "  " in beat:
-            raise ValueError(f"beat contains a double space: {beat!r}")
+            raise ValueError(f"{name} beat contains a double space: {beat!r}")
         if beat.endswith("."):
-            raise ValueError(f"beat must not carry its own full stop: {beat!r}")
+            raise ValueError(f"{name} beat must not carry its own full stop: {beat!r}")
 
 
 def check_line(line: str) -> bytes:
+    """Validate the assembled line and return its exact output bytes."""
     if not 1 <= len(line) <= MAX_CHARS:
         raise ValueError(f"line is {len(line)} characters, cap is {MAX_CHARS}")
     if "\n" in line or "\r" in line or line != line.strip():
@@ -56,9 +58,10 @@ def main() -> None:
     payload = check_line(line)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_bytes(payload)
-    if OUTPUT_PATH.read_bytes() != payload:
+    written = OUTPUT_PATH.read_bytes()
+    if written != payload:
         raise RuntimeError("written file does not match payload")
-    print(f"wrote {len(line)} chars ({len(line.encode('utf-8'))} bytes) to {OUTPUT_PATH}")
+    print(f"wrote {len(line)} chars ({len(payload)} bytes) to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
