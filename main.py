@@ -1,8 +1,8 @@
 """Write the Moon's one-line review of Earth to /output/entry.txt.
 
-The review is built from four clauses: the Moon's recession, the spin it
-steals from Earth, the lengthening days and reaching tides that follow,
-and the verdict that Earth calls all of it romance.
+The review is assembled from three beats: a star verdict, the fixed place
+Earth holds in the Moon's sky, and the closing presumption that the Moon
+is the one doing the following.
 """
 
 from pathlib import Path
@@ -10,28 +10,25 @@ from pathlib import Path
 OUTPUT_PATH = Path("/output/entry.txt")
 MAX_CHARS = 140
 
-CLAUSES = (
-    "I'm leaving at 3.8 cm a year, stealing your spin as I go",
-    "your days lengthen",
-    "your tides still reach for me",
-    "and you call it romance",
-)
+VERDICT = "Two stars"
+OBSERVATION = "you hang fixed in my sky, gorgeous and ungrateful"
+CLOSING = "still sure I follow you"
 
 
 def build_line() -> str:
-    head = CLAUSES[0]
-    tail = ", ".join(CLAUSES[1:])
-    return f"{head}: {tail}."
+    return f"{VERDICT}: {OBSERVATION}, {CLOSING}."
 
 
-def check_clauses() -> None:
-    for clause in CLAUSES:
-        if not clause or clause != clause.strip():
-            raise ValueError(f"clause is empty or untrimmed: {clause!r}")
-        if any(ch in clause for ch in ("\n", "\r", "\t")):
-            raise ValueError(f"clause contains control whitespace: {clause!r}")
-        if "  " in clause:
-            raise ValueError(f"clause contains a double space: {clause!r}")
+def check_beats() -> None:
+    for beat in (VERDICT, OBSERVATION, CLOSING):
+        if not beat or beat != beat.strip():
+            raise ValueError(f"beat is empty or untrimmed: {beat!r}")
+        if any(ch in beat for ch in ("\n", "\r", "\t")):
+            raise ValueError(f"beat contains control whitespace: {beat!r}")
+        if "  " in beat:
+            raise ValueError(f"beat contains a double space: {beat!r}")
+        if beat.endswith("."):
+            raise ValueError(f"beat must not carry its own full stop: {beat!r}")
 
 
 def check_line(line: str) -> bytes:
@@ -41,6 +38,8 @@ def check_line(line: str) -> bytes:
         raise ValueError("line must be a single trimmed line")
     if "  " in line:
         raise ValueError("line must not contain double spaces")
+    if line.count(".") != 1 or not line.endswith("."):
+        raise ValueError("line must end with exactly one full stop")
     payload = (line + "\n").encode("utf-8")
     if payload.count(b"\n") != 1 or not payload.endswith(b"\n"):
         raise ValueError("payload must be the line plus exactly one newline")
@@ -50,7 +49,7 @@ def check_line(line: str) -> bytes:
 
 
 def main() -> None:
-    check_clauses()
+    check_beats()
     line = build_line()
     if build_line() != line:
         raise RuntimeError("line assembly is not deterministic")
